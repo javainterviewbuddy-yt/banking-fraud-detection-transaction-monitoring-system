@@ -1,0 +1,56 @@
+static_resources:
+  listeners:
+    - name: listener_0
+      address:
+        socket_address: { address: 0.0.0.0, port_value: 10000 }
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: ingress_http
+                route_config:
+                  name: local_route
+                  virtual_hosts:
+                    - name: fraud_backend
+                      domains: ["*"]
+                      routes:
+                        - match: { prefix: "/transactions" }
+                          route: { cluster: transaction-ingestion-service }
+                        - match: { prefix: "/risk-score" }
+                          route: { cluster: risk-scoring-service }
+                        - match: { prefix: "/fraud-alerts" }
+                          route: { cluster: fraud-alert-service }
+                http_filters:
+                  - name: envoy.filters.http.router
+  clusters:
+    - name: transaction-ingestion-service
+      connect_timeout: 1s
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: transaction-ingestion-service
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: host.docker.internal, port_value: 8082 }
+    - name: risk-scoring-service
+      connect_timeout: 1s
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: risk-scoring-service
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: host.docker.internal, port_value: 8084 }
+    - name: fraud-alert-service
+      connect_timeout: 1s
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: fraud-alert-service
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: host.docker.internal, port_value: 8085 }

@@ -1,0 +1,135 @@
+{
+  "info": {
+    "name": "Banking Fraud Detection System APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Customer Profile",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8081/customers",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "customers"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"CUST2001\",\n  \"customerName\": \"Mia Wilson\",\n  \"accountNumber\": \"ACC123456\",\n  \"customerSegment\": \"RETAIL\",\n  \"kycStatus\": \"VERIFIED\",\n  \"homeCountry\": \"Australia\",\n  \"riskCategory\": \"LOW\",\n  \"registeredMobile\": \"+61000000002\",\n  \"registeredEmail\": \"mia@example.com\",\n  \"status\": \"ACTIVE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Ingest High Risk Transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8082/transactions/ingest",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8082",
+          "path": [
+            "transactions",
+            "ingest"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionId\": \"TXN10001\",\n  \"customerId\": \"CUST1001\",\n  \"accountNumber\": \"ACC998877\",\n  \"amount\": 250000,\n  \"currency\": \"AUD\",\n  \"channel\": \"MOBILE_BANKING\",\n  \"beneficiaryAccount\": \"BEN445566\",\n  \"newBeneficiary\": true,\n  \"deviceId\": \"DEV-NEW-001\",\n  \"newDevice\": true,\n  \"blacklistedDevice\": false,\n  \"ipAddress\": \"45.11.22.33\",\n  \"location\": \"Singapore\",\n  \"homeCountry\": \"Australia\",\n  \"customerRiskCategory\": \"MEDIUM\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Calculate Risk Score Directly",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8084/risk-score/calculate",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8084",
+          "path": [
+            "risk-score",
+            "calculate"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionId\": \"TXN20002\",\n  \"customerId\": \"CUST1001\",\n  \"amount\": 150000,\n  \"currency\": \"AUD\",\n  \"channel\": \"INTERNET_BANKING\",\n  \"location\": \"Australia\",\n  \"homeCountry\": \"Australia\",\n  \"newDevice\": false,\n  \"blacklistedDevice\": false,\n  \"newBeneficiary\": true,\n  \"velocityCount\": 2,\n  \"customerRiskCategory\": \"LOW\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Fraud Alerts",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8085/fraud-alerts",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8085",
+          "path": [
+            "fraud-alerts"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Fraud Rule",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8087/rules",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8087",
+          "path": [
+            "rules"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"ruleName\": \"High Amount New Beneficiary\",\n  \"ruleType\": \"AMOUNT_BENEFICIARY\",\n  \"ruleCondition\": \"amount > 100000 && newBeneficiary == true\",\n  \"riskScore\": 45,\n  \"priority\": 1,\n  \"status\": \"ACTIVE\",\n  \"createdBy\": \"risk-manager\"\n}"
+        }
+      }
+    }
+  ]
+}
